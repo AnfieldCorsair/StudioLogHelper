@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
@@ -75,6 +76,10 @@ logger = get_logger()
 AUTOSAVE_DEBOUNCE_MS = 500
 
 
+def _now_iso() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
 class ProjectController(QObject):
     """Контроллер проектов, иерархических категорий, тегов, закладок, цитат-маркеров и неблокирующего автосохранения."""
 
@@ -91,6 +96,7 @@ class ProjectController(QObject):
 
         self.current_project_path: str = ""
         self.current_project_name: str = ""
+        self.current_project_created_at: str = ""
         self.auto_save_enabled: bool = True
         self.is_loading: bool = False
         self.is_initializing: bool = False
@@ -415,6 +421,7 @@ class ProjectController(QObject):
             "title": title,
             "note": note,
             "snippet": snippet[:200] if snippet else "",
+            "created_at": _now_iso(),
         }
         bms.append(new_bm)
         self.chat_bookmarks[path] = bms
@@ -499,6 +506,7 @@ class ProjectController(QObject):
             "title": title,
             "note": note,
             "source_text_hash": text_hash,
+            "created_at": _now_iso(),
         }
         hls.append(new_hl)
         self.chat_highlights[path] = hls
@@ -564,6 +572,8 @@ class ProjectController(QObject):
                     title=b.get("title", ""),
                     note=b.get("note", ""),
                     snippet=b.get("snippet", ""),
+                    # setdefault: у записей из старых версий дата фиксируется один раз
+                    created_at=b.setdefault("created_at", _now_iso()),
                 )
                 for b in self.get_bookmarks(chat.path)
             ]
@@ -577,6 +587,7 @@ class ProjectController(QObject):
                     color=h.get("color", "yellow"),
                     note=h.get("note", ""),
                     source_text_hash=h.get("source_text_hash", ""),
+                    created_at=h.setdefault("created_at", _now_iso()),
                 )
                 for h in self.get_highlights(chat.path)
             ]
@@ -599,6 +610,7 @@ class ProjectController(QObject):
         return Project(
             name=name or self.current_project_name,
             path=path or self.current_project_path,
+            created_at=self.current_project_created_at or _now_iso(),
             categories=sorted(self.categories),
             files=files_meta,
         )
@@ -608,6 +620,11 @@ class ProjectController(QObject):
         name = name or p_path.stem
         self._cached_chats_ref = list(chats)
         self._last_saved_file_count = len(chats)
+
+        # Дата создания принадлежит файлу проекта: новый файл — новая дата
+        is_same_project = bool(self.current_project_path) and Path(self.current_project_path).resolve() == p_path
+        if not is_same_project or not self.current_project_created_at:
+            self.current_project_created_at = _now_iso()
 
         proj = self.create_project_snapshot(name=name, path=str(p_path))
         proj.save(p_path, create_backup=True)
@@ -624,6 +641,7 @@ class ProjectController(QObject):
             proj = Project.load(file_path)
             self.current_project_path = str(file_path)
             self.current_project_name = proj.name
+            self.current_project_created_at = proj.created_at
 
             for c in proj.categories:
                 self.categories.add(c)

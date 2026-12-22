@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
+
+ORG_NAME = "ArenaTools"
 
 try:
     from PyQt6.QtCore import QStandardPaths
@@ -42,7 +45,6 @@ def get_app_data_dir(app_name: str = "StudioLogHelper") -> Path:
         base = Path.home() / "Library" / "Application Support" / app_name
     else:
         # XDG
-        import os
         xdg = os.environ.get("XDG_DATA_HOME")
         if xdg:
             base = Path(xdg) / app_name
@@ -68,6 +70,25 @@ def get_config_dir(app_name: str = "StudioLogHelper") -> Path:
             pass
     # fallback same as data dir for simplicity
     return get_app_data_dir(app_name)
+
+
+def get_plugins_dir(app_name: str = "StudioLogHelper") -> Path:
+    """Папка сторонних плагинов — одна и та же для GUI и CLI.
+
+    QStandardPaths здесь не подходит: его результат зависит от имени приложения,
+    которое задаёт только GUI.
+
+    Windows: %APPDATA%/ArenaTools/StudioLogHelper/plugins
+    Linux: ~/.local/share/ArenaTools/StudioLogHelper/plugins или XDG_DATA_HOME
+    macOS: ~/Library/Application Support/ArenaTools/StudioLogHelper/plugins
+    """
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return base / ORG_NAME / app_name / "plugins"
 
 
 def reveal_in_file_manager(path: Path | str) -> bool:

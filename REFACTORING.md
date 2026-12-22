@@ -1,10 +1,11 @@
-# StudioLogHelper 2.0 — Refactored PyQt6
+# StudioLogHelper — архитектура и история рефакторинга
 
-Полный рефактор проекта
+Рабочее название рефакторинга — «2.0»; версия пакета указана в `pyproject.toml`.
+Разделы «Раунд …» — история: числа в них относятся к моменту записи.
 
 ## Что изменено
 
-- **PySide6 → PyQt6**: лучшая совместимость с тестами, кроссплатформа Windows/Linux, коммерческая дружелюбность с GPL, pytest-qt.
+- **PySide6 → PyQt6**: совместимость с тестами (pytest-qt), кроссплатформа Windows/Linux. PyQt6 распространяется под GPL v3 или коммерческой лицензией — это важно учитывать при распространении сборок.
 - **Монолит 2400 строк app.py → модули**: `ui/main_window.py`, `ui/widgets/`, `ui/dialogs/`, `ui/themes.py`
 - **Монолит core.py → `core/parsers/`, `core/exporters/`, `core/markdown.py`, `core/scanner.py`, `core/models.py`**
 - **i18n глобальный → класс Translator** без глобального состояния, можно мокать.
@@ -30,44 +31,57 @@ python -m studiologhelper.ui.app
 python cli.py export path/to/log -f txt -o out/
 python cli.py index folder/
 python cli.py search "query"
+python cli.py stats
 ```
 
 ## Структура
 
 ```
+app.py, cli.py — точки входа GUI и CLI
 studiologhelper/
+  cli/commands.py — export, index, search, stats
   core/
     models.py — Attachment, Message, ChatLog
+    markdown.py — рендер Markdown с кэшем + fallback
+    scanner.py — _walk_safe + scan_folder
+    security.py — санитизация HTML и URL
+    settings.py — типизированные настройки (pydantic, если установлен)
+    project.py — Project, закладки и цитаты, .slh.json v2
     parsers/
       base.py — TextParseOptions
-      detector.py — looks_like_log (оптимизир)
-      json_parser.py — orjson fallback
-      text_parser.py — compiled regex
+      detector.py — looks_like_log
+      json_parser.py — JSON (orjson, если установлен)
+      streaming_json_parser.py — файлы от 30 МБ (если установлен ijson)
+      text_parser.py — текстовые логи
       parser.py — top-level parse_file
     exporters/ — txt, md, html, json, jsonl, manager
-    scanner.py — _walk_safe + scan_folder
-    markdown.py — оптимиз. с кэшем + markdown lib fallback
-    project.py — Project .slh.json v2
+    plugins/ — реестр плагинов, builtin_json, builtin_text, claude, chatgpt
   indexer/
-    index.py — SearchIndex с батчами + threads
-    text_splitter.py
-    query.py
-  i18n/
-    translator.py — без глобалей
+    index.py — SearchIndex (SQLite FTS5)
+    query.py — подготовка FTS5-запросов
+    text_splitter.py — деление TXT на блоки
+    stemmer.py — стемминг RU/EN
+    memory_search.py, hybrid_search.py — поиск по открытым чатам
+  i18n/translator.py — ru/en без глобального состояния
   ui/
-    themes.py — cached QSS
-    widgets/message_card.py
-    dialogs/
-    main_window.py — MainWindow с ParseWorker QThread
-    app.py
-  cli/commands.py
-  utils/paths.py, encoding.py
+    app.py, main_window.py, themes.py, undo.py
+    controllers/ — FileListController, ProjectController
+    dialogs/ — экспорт, закладки, настройки
+    renderers/ — MessageRenderer
+    services/ — CopyService, ExportService
+    widgets/ — message_card, reader_view («Книга»), virtual_view
+    workers/ — Parse, Export, Search, SaveProject (QThread)
+  utils/ — paths, encoding, logger
+bench/ — бенчмарки и гейты
+tests/
 ```
 
 ## Тесты
 
 ```bash
-pytest tests/ -v
+pip install ".[test]"
+pytest
+# покрытие: нужен отдельный пакет pytest-cov
 pytest --cov=studiologhelper
 ```
 
@@ -103,7 +117,8 @@ pytest --cov=studiologhelper
   (Python 3.10–3.13) + Windows + macOS, headless Qt (`QT_QPA_PLATFORM=offscreen`,
   `tests/conftest.py` с session QApplication), lint ruff.
 - **Бенчмарк-гейты**: `bench/bench.py`, `bench/check_gates.py`, `bench/golden.json` —
-  сборка падает при регрессии производительности; результаты — артефактом.
+  скрипт завершается с ошибкой при регрессии производительности; результаты —
+  в `bench/results.json`, в CI — артефактом.
 - **Виртуализация «Книги»**: оконный рендер блоков вокруг позиции чтения
   (`_window_bounds`), догрузка по скроллу и ссылкам «↑/↓ показать ещё»,
   переходы `jump_to_block` переносят окно; настройки `reader/window_init` (40),
