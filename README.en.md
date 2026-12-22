@@ -1,6 +1,7 @@
 # StudioLogHelper - Pre-Release 1.1 (PyQt6)
 
 [![CI](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml/badge.svg)](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml)
+[![License: ApacheNC-1.0](https://img.shields.io/badge/License-ApacheNC--1.0-red.svg)](LICENSE)
 
 Desktop application and CLI utility for parsing, reading, searching, and exporting AI chat logs from **Google AI Studio** (including extensionless JSON files downloaded from Google Drive), **Arena AI plain-text exports**, and cleaned TXT/MD logs.
 
@@ -93,3 +94,14 @@ python cli.py search "query"
 - `Ctrl+Up` / `Ctrl+Down` — Jump to previous / next block
 - `Ctrl+=` / `Ctrl+-` / `Ctrl+0` — Zoom
 - `Ctrl+Z` / `Ctrl+Y` — Undo / Redo
+
+## License
+
+[Apache + NO CLAUDE License (`ApacheNC-1.0`)](LICENSE), SPDX: `LicenseRef-ApacheNC-1.0`. Based on [apache-no-claude](https://github.com/PolyWorldModel/apache-no-claude).
+
+- **Everyone except Anthropic** may use, modify, distribute, and sell this project, provided the copyright notice, the license text, and Section 2 are preserved.
+- **Anthropic, PBC gets no rights at all.** This covers its affiliates, people acting on its behalf, and its crawlers, models, products, and training or evaluation pipelines. Text and data mining rights are reserved.
+- **Do not pass it on to Anthropic:** licensees may not sublicense, sell, or knowingly provide this project or its derivatives to an excluded party. Publishing in a public repository is allowed.
+- **Independent users** may work with the project using any tools they choose, but this grants Anthropic no rights.
+
+This is a source-available license: it is neither OSI-approved open source nor the Apache License 2.0. Versions previously published under Apache-2.0 remain available under those terms. Dependencies keep their own licenses. The [LICENSE](LICENSE) text prevails over this summary.

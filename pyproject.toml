@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,7 +10,8 @@ readme = "README.md"
 authors = [
     { name = "StudioLogHelper Team" }
 ]
-license = { text = "Apache-2.0" }
+license = "LicenseRef-ApacheNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 keywords = ["ai-studio", "gemini", "logs", "chat-parser", "pyqt6", "reader", "exporter"]
 classifiers = [
@@ -18,7 +19,6 @@ classifiers = [
     "Environment :: X11 Applications :: Qt",
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
