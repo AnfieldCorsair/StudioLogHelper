@@ -60,7 +60,7 @@ from ..core.plugins import get_global_registry, is_safe_mode, set_safe_mode
 from ..i18n.translator import DEFAULT_LANG, LANGS, Translator
 from ..indexer import HybridSearchEngine, SearchIndex
 from ..utils.logger import get_logger, setup_logger
-from ..utils.paths import reveal_in_file_manager
+from ..utils.paths import ORG_NAME, reveal_in_file_manager
 from .controllers import FileListController, ProjectController
 from .dialogs import (
     BatchExportDialog,
@@ -87,7 +87,7 @@ from .workers import ParseWorker, SearchWorker
 logger = setup_logger()
 
 APP_NAME = "StudioLogHelper"
-ORG = "ArenaTools"
+ORG = ORG_NAME
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 70, 200, 10
 BASE_FONT_PT = 10.0
 VIEW_BATCH = 25
@@ -1162,6 +1162,7 @@ class MainWindow(QMainWindow):
         )
         if not fn:
             return
+        self.project_ctrl.current_project_created_at = ""
         self.project_ctrl.save_project(fn, self.file_ctrl.chats, name=name.strip())
         self.statusBar().showMessage(self.tr("project_created", name=name), 4000)
 

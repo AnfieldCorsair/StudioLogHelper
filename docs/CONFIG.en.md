@@ -82,7 +82,7 @@ Default extension: `.slh.json`. Current schema: `studiologhelper.project.v2`.
 
 | Field | Description |
 | --- | --- |
-| `created_at`, `updated_at` | Creation and save time. The app currently refreshes `created_at` on every save. The same applies to `created_at` of bookmarks and quotes. |
+| `created_at`, `updated_at` | Project creation time and last save time. Bookmarks and quotes have their own `created_at`. |
 | `categories` | List of categories. Use `/` for nesting; filtering by a parent includes nested categories. |
 | `files[].path` | Absolute path to the log. |
 | `files[].rel_path` | Path relative to the project folder. Empty if the log is outside it. If the file at `rel_path` exists, it is used instead of `path`. |

@@ -113,13 +113,12 @@ pytest --cov=studiologhelper
 
 ## Раунд 2026-11 (ч.2): CI, виртуализация «Книги», режимы UI
 
-- **GitHub Actions CI** (`.github/workflows/ci.yml`; сейчас этого файла в репозитории нет,
-  CI не запускается): pytest-матрица Linux
+- **GitHub Actions CI** (`.github/workflows/ci.yml`): pytest-матрица Linux
   (Python 3.10–3.13) + Windows + macOS, headless Qt (`QT_QPA_PLATFORM=offscreen`,
   `tests/conftest.py` с session QApplication), lint ruff.
 - **Бенчмарк-гейты**: `bench/bench.py`, `bench/check_gates.py`, `bench/golden.json` —
   скрипт завершается с ошибкой при регрессии производительности; результаты —
-  в `bench/results.json`.
+  в `bench/results.json`, в CI — артефактом.
 - **Виртуализация «Книги»**: оконный рендер блоков вокруг позиции чтения
   (`_window_bounds`), догрузка по скроллу и ссылкам «↑/↓ показать ещё»,
   переходы `jump_to_block` переносят окно; настройки `reader/window_init` (40),

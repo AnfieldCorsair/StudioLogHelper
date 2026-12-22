@@ -18,6 +18,7 @@ from PyQt6.QtGui import (
     QGuiApplication,
     QKeySequence,
     QPalette,
+    QShortcut,
     QTextCharFormat,
     QTextCursor,
     QTextDocument,
@@ -274,6 +275,10 @@ class ReaderView(QWidget):
         b_next.clicked.connect(self.next_block)
         tbl.addWidget(b_prev)
         tbl.addWidget(b_next)
+
+        # Срабатывают, только пока «Книга» видна: Qt не активирует шорткаты скрытых виджетов
+        QShortcut(QKeySequence("Ctrl+Up"), self, activated=self.prev_block)
+        QShortcut(QKeySequence("Ctrl+Down"), self, activated=self.next_block)
 
         root.addWidget(tb)
 

@@ -1,5 +1,6 @@
 # StudioLogHelper - Pre-Release 1.1
 
+[![CI](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml/badge.svg)](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml)
 [![License: ApacheNC-1.0](https://img.shields.io/badge/License-ApacheNC--1.0-red.svg)](LICENSE)
 
 Desktop (PyQt6) + CLI helper for AI chat logs: **Google AI Studio JSON logs** (including files without extension downloaded from Google Drive), **Arena AI plain-text exports**, cleaned TXT/MD logs, Book Reading Mode, Highlighter quotes, Search (FTS5 index + stemming + character n-grams), and Projects.
@@ -12,6 +13,7 @@ Desktop (PyQt6) + CLI helper for AI chat logs: **Google AI Studio JSON logs** (i
 - [Project config `.slh.json` — EN](docs/CONFIG.en.md)
 - [Parser plugins (RU / EN)](docs/PLUGIN_BETA.md)
 - [Architecture and refactoring notes — RU](REFACTORING.md)
+- [Changelog — RU](CHANGELOG.md)
 
 ## Quick Start
 

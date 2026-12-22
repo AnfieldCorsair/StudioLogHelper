@@ -47,12 +47,11 @@ def get_plugin():
 
 `role` — `"user"` или `"model"`. Встроенные плагины проверяются первыми; используется первый, чей `can_parse` вернул `True`.
 
-Папка `plugins` создаётся в каталоге данных приложения при первом разборе файла. В Linux это:
+Положите файл в папку `plugins`. Она общая для GUI и CLI и создаётся при первом разборе файла:
 
-- GUI: `~/.local/share/ArenaTools/StudioLogHelper/plugins`
-- CLI: `~/.local/share/plugins`
-
-GUI и CLI сейчас используют разные папки: чтобы плагин работал в обоих, положите его в обе. В Windows и macOS расположение другое.
+- Windows: `%APPDATA%\ArenaTools\StudioLogHelper\plugins`
+- Linux: `~/.local/share/ArenaTools/StudioLogHelper/plugins`
+- macOS: `~/Library/Application Support/ArenaTools/StudioLogHelper/plugins`
 
 ### Безопасность
 
@@ -81,12 +80,11 @@ GUI и CLI сейчас используют разные папки: чтобы
 
 A plugin is a `*.py` file with a `get_plugin()` function; see the example above. Files whose names start with `_` are skipped. `role` is `"user"` or `"model"`. Built-in plugins are checked first, and the first one whose `can_parse` returns `True` is used.
 
-The `plugins` folder is created in the application data directory the first time a file is parsed. On Linux:
+Put the file in the `plugins` folder. It is shared by the GUI and CLI and created the first time a file is parsed:
 
-- GUI: `~/.local/share/ArenaTools/StudioLogHelper/plugins`
-- CLI: `~/.local/share/plugins`
-
-The GUI and CLI currently use different folders: to use a plugin in both, put it in both. The location differs on Windows and macOS.
+- Windows: `%APPDATA%\ArenaTools\StudioLogHelper\plugins`
+- Linux: `~/.local/share/ArenaTools/StudioLogHelper/plugins`
+- macOS: `~/Library/Application Support/ArenaTools/StudioLogHelper/plugins`
 
 ### Security
 

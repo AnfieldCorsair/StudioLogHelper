@@ -1,5 +1,6 @@
 # StudioLogHelper - Pre-Release 1.1 (PyQt6)
 
+[![CI](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml/badge.svg)](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml)
 [![License: ApacheNC-1.0](https://img.shields.io/badge/License-ApacheNC--1.0-red.svg)](LICENSE)
 
 Desktop application and CLI utility for parsing, reading, searching, and exporting AI chat logs from **Google AI Studio** (including extensionless JSON files downloaded from Google Drive), **Arena AI plain-text exports**, and cleaned TXT/MD logs.
@@ -22,7 +23,7 @@ Desktop application and CLI utility for parsing, reading, searching, and exporti
   - 🌙 **Night Reading (Soft OLED):** gentle dark `#191a21`, text `#d0d3dc`.
   - ☀️ **Light** & 🌑 **Dark** modes.
 - **Typography Controls:** Serif (`Georgia`, `Noto Serif`, `Merriweather`), Sans-serif, Monospace fonts; line height presets (`1.4x`, `1.7x`, `2.0x`); instant zoom `A−` / `A+`.
-- **Navigation:** "Prev block" / "Next block" toolbar buttons, Table of Contents (TOC) with role badges and snippet previews.
+- **Navigation:** Block jumping with `Ctrl+Up` / `Ctrl+Down` or toolbar buttons, Table of Contents (TOC) with role badges and snippet previews.
 
 ### 🖍 Interactive Quotes & Highlighter
 - Select text with the cursor and highlight with colored markers: 🟡 **Yellow**, 🟢 **Green**, 🌸 **Pink**, 🔵 **Blue**.
@@ -48,10 +49,10 @@ Desktop application and CLI utility for parsing, reading, searching, and exporti
 - **Safe External Links:** Automatic injection of `rel="noopener noreferrer"`.
 - **Plugin Safe Mode:** Safe mode flag `--safe-mode` / `--disable-plugins` in GUI and CLI to prevent loading arbitrary third-party code. In the CLI, put the flag before the command. See [docs/PLUGIN_BETA.md](docs/PLUGIN_BETA.md).
 
-### ⚙️ Engineering: Tests & Benchmarks
-- **Tests:** `pytest` runs without a display (`tests/conftest.py` sets `QT_QPA_PLATFORM=offscreen`).
+### ⚙️ Engineering: CI & Benchmarks
+- **GitHub Actions CI:** tests on Linux (Python 3.10–3.13), Windows, and macOS, headless Qt, ruff lint, and benchmark gates.
 - **Benchmark gates:** `bench/bench.py` measures hot paths (stemming, search, parsing); `bench/check_gates.py` exits with an error on performance regressions (golden values in `bench/golden.json`).
-- **2026-11 optimizations:** search is 4–7× faster, text log parsing ~6× — details in [REFACTORING.md](REFACTORING.md) (in Russian).
+- **2026-11 optimizations:** search is 4–7× faster, text log parsing ~6× — details in [REFACTORING.md](REFACTORING.md) (in Russian). Release history: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -107,6 +108,7 @@ python bench/check_gates.py
 - `Ctrl+F` — Find in text (Book tab) or open the Search tab
 - `Ctrl+K` — Quick search across open chats
 - `Ctrl+1..5` — Switch tabs (Cards, Virtual, Reader, Source, Search); only `Ctrl+3` and `Ctrl+5` work in Simple mode
+- `Ctrl+Up` / `Ctrl+Down` — Previous / next block in the Book
 - `Ctrl+=` / `Ctrl+-` / `Ctrl+0` — Zoom
 - `Ctrl+Z` / `Ctrl+Y` — Undo / Redo
 - `F5` — Refresh the current tab

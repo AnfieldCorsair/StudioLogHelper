@@ -161,9 +161,9 @@ def get_global_registry() -> PluginRegistry:
         _global_registry = PluginRegistry()
         _global_registry.load_builtin()
         try:
-            from ...utils.paths import get_app_data_dir
+            from ...utils.paths import get_plugins_dir
 
-            plugin_dir = get_app_data_dir() / "plugins"
+            plugin_dir = get_plugins_dir()
             plugin_dir.mkdir(parents=True, exist_ok=True)
             _global_registry.load_from_directory(plugin_dir)
         except Exception as e:
