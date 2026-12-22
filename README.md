@@ -2,7 +2,7 @@
 
 [![License: ApacheNC-1.0](https://img.shields.io/badge/License-ApacheNC--1.0-red.svg)](LICENSE)
 
-Desktop (PyQt6) + CLI helper for AI chat logs: **Google AI Studio JSON logs** (including files without extension downloaded from Google Drive), **Arena AI plain-text exports**, cleaned TXT/MD logs, Book Reading Mode, Highlighter quotes, Fuzzy Search (FTS5 + Stemming + Character N-grams), and Projects.
+Desktop (PyQt6) + CLI helper for AI chat logs: **Google AI Studio JSON logs** (including files without extension downloaded from Google Drive), **Arena AI plain-text exports**, cleaned TXT/MD logs, Book Reading Mode, Highlighter quotes, Search (FTS5 index + stemming + character n-grams), and Projects.
 
 ## Documentation
 
@@ -10,6 +10,8 @@ Desktop (PyQt6) + CLI helper for AI chat logs: **Google AI Studio JSON logs** (i
 - [English version](README.en.md)
 - [Project config `.slh.json` — RU](docs/CONFIG.ru.md)
 - [Project config `.slh.json` — EN](docs/CONFIG.en.md)
+- [Parser plugins (RU / EN)](docs/PLUGIN_BETA.md)
+- [Architecture and refactoring notes — RU](REFACTORING.md)
 
 ## Quick Start
 
@@ -35,17 +37,20 @@ slh --help
 python cli.py export path/to/log -f txt -o out/
 python cli.py index path/to/archive
 python cli.py search "query"
+python cli.py stats
 ```
 
 ## Key Features
 
 1. **Modular Architecture**: Decoupled Controllers (`FileListController`, `ProjectController`), Background Workers (`ParseWorker`, `ExportWorker`, `SearchWorker`, `SaveProjectWorker`), Services (`CopyService`, `ExportService`), and Renderers.
 2. **Book Reading Mode (Режим «Книга»)**: Accelerated book reader with Warm Paper (`#fdf6e3`), Sepia (`#f4ecd8`), and Soft OLED palettes, Serif typography, Table of Contents, and anchor navigation.
-3. **Interactive Quotes & Highlighter**: Highlight text fragments with colored markers (🟡 Yellow, 🟢 Green, 🌸 Pink, 🔵 Blue), attach notes, and export Markdown digests.
-4. **Fuzzy Search Engine**: Combines SQLite FTS5 (BM25) + Russian & English morphological stemming + character n-gram vectorizer for typo-tolerant search and live debounced queries.
+3. **Interactive Quotes & Highlighter**: Highlight text fragments with colored markers (🟡 Yellow, 🟢 Green, 🌸 Pink, 🔵 Blue), attach notes, and copy a Markdown digest to the clipboard.
+4. **Search**: opened chats are searched with Russian & English stemming plus character n-gram ranking; indexed folders use SQLite FTS5 (BM25) with exact words, phrases, and prefixes. Queries run in the background with debounce.
 5. **Hierarchical Categories & Auto-save**: Nested folders (`Work/Research/Gemini`), subtree filtering, and background non-blocking project auto-saving with `.bak` backups.
 6. **Data Safety**: Atomic writing via temporary files + `fsync` + automatic `.bak` backups.
 7. **Experimental Plugins**: Extensible plugin system with Safe Mode (`--safe-mode`).
+
+The app starts in **Simple** mode (Book and Search tabs only). Switch **Mode** to **Advanced** in the top-right corner for projects, categories, tags, and the other tabs.
 
 ## License
 

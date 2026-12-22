@@ -1,6 +1,5 @@
 # StudioLogHelper - Pre-Release 1.1 (PyQt6)
 
-[![CI](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml/badge.svg)](https://github.com/AnfieldCorsair/StudioLogHelper/actions/workflows/ci.yml)
 [![License: ApacheNC-1.0](https://img.shields.io/badge/License-ApacheNC--1.0-red.svg)](LICENSE)
 
 Desktop application and CLI utility for parsing, reading, searching, and exporting AI chat logs from **Google AI Studio** (including extensionless JSON files downloaded from Google Drive), **Arena AI plain-text exports**, and cleaned TXT/MD logs.
@@ -23,39 +22,42 @@ Desktop application and CLI utility for parsing, reading, searching, and exporti
   - 🌙 **Night Reading (Soft OLED):** gentle dark `#191a21`, text `#d0d3dc`.
   - ☀️ **Light** & 🌑 **Dark** modes.
 - **Typography Controls:** Serif (`Georgia`, `Noto Serif`, `Merriweather`), Sans-serif, Monospace fonts; line height presets (`1.4x`, `1.7x`, `2.0x`); instant zoom `A−` / `A+`.
-- **Navigation:** Block jumping with `Ctrl+Up` / `Ctrl+Down`, Table of Contents (TOC) with role badges and snippet previews.
+- **Navigation:** "Prev block" / "Next block" toolbar buttons, Table of Contents (TOC) with role badges and snippet previews.
 
 ### 🖍 Interactive Quotes & Highlighter
 - Select text with the cursor and highlight with colored markers: 🟡 **Yellow**, 🟢 **Green**, 🌸 **Pink**, 🔵 **Blue**.
-- Accurate `(start, end)` boundary preservation and source text hash validation.
+- Quotes keep their `(start, end)` boundaries, which are checked against the text on display; a hash of the source text is stored alongside.
 - Attach custom user notes to quotes and bookmarks (`Ctrl+B`).
-- Saved in `.slh.json` project metadata with one-click Markdown summary export.
+- Saved in `.slh.json` project metadata; the bookmarks dialog copies a Markdown digest to the clipboard in one click.
 
-### 🔎 Fuzzy & Hybrid Search Engine (FTS5 + Stemming + Character N-grams)
-- **Lexical Index:** Fast SQLite FTS5 (BM25) over indexed folders.
-- **Morphological Stemmer (RU/EN):** Porter stemmer matches inflected word forms (searching for `cooking` finds `cook`, `cooked`, `cooks`; Russian `сковородка` finds `сковорода`, `сковороду`, `сковороде`).
-- **Local N-gram Vectorizer:** LRU-cached cosine similarity provides typo-tolerant ranking without heavy external AI dependencies.
+### 🔎 Search: Opened Chats and Indexed Folders
+- **Indexed folders** (also the CLI `search` command): SQLite FTS5 (BM25). Finds exact words and `"exact phrases"`; without phrases, the last word also matches as a prefix. Stemming is not applied here.
+- **Opened chats:** exact match + stemming + character n-grams; `"exact phrases"` and `prefix*` are supported.
+- **Morphological Stemmer (RU/EN), opened chats:** matches inflected word forms (searching for `cooking` finds `cook`, `cooked`, `cooks`; Russian `сковородка` finds `сковорода`, `сковороду`, `сковороде`).
+- **Local N-grams, opened chats:** refine ranking without external AI dependencies. A typo is only found when the query is very close to the whole message, so do not rely on typo correction.
 - **Asynchronous Non-blocking Worker:** Background query execution with real-time cancellation of obsolete searches and input debouncing.
 
 ### 🗃 Hierarchical Categories & Non-blocking Auto-save
 - **Nested Categories:** Support for subcategories such as `Work/Research/Gemini`, `Work/Code`, `Personal/Notes` with subtree filtering.
-- **Atomic Background Auto-save (`SaveProjectWorker`):** Truly non-blocking debounced saving in a separate thread via temporary files and `fsync` with automatic `.bak` backups.
-- **Project Portability:** Relative path resolution (`rel_path`) allows copying project directories across computers without losing linked files.
-- **Undo / Redo:** Multi-level command stack (`Ctrl+Z` / `Ctrl+Y`).
+- **Atomic Background Auto-save (`SaveProjectWorker`):** Truly non-blocking debounced saving in a separate thread via temporary files and `fsync` with automatic `.bak` backups. Works once the project has been saved to a file.
+- **Project Portability:** Relative paths (`rel_path`) let you move a project to another computer when the logs are inside the project file's folder. Files outside it are stored by absolute path only.
+- **Undo / Redo:** Up to 50 steps for categories, tags, and file notes (`Ctrl+Z` / `Ctrl+Y`).
 
 ### 🛡 Security & Plugins
 - **HTML Sanitization:** Built-in XSS protection, entity decoding, and stripping of dangerous tags and `javascript:` protocols.
 - **Safe External Links:** Automatic injection of `rel="noopener noreferrer"`.
-- **Plugin Safe Mode:** Safe mode flag `--safe-mode` / `--disable-plugins` in GUI and CLI to prevent loading arbitrary third-party code.
+- **Plugin Safe Mode:** Safe mode flag `--safe-mode` / `--disable-plugins` in GUI and CLI to prevent loading arbitrary third-party code. In the CLI, put the flag before the command. See [docs/PLUGIN_BETA.md](docs/PLUGIN_BETA.md).
 
-### ⚙️ Engineering: CI & Benchmarks
-- **GitHub Actions CI:** tests on Linux (Python 3.10–3.13), Windows and macOS, headless Qt (`QT_QPA_PLATFORM=offscreen`), ruff lint.
-- **Benchmark gates:** `bench/bench.py` measures hot paths (stemming, search, parsing); `bench/check_gates.py` fails the build on performance regressions (golden values in `bench/golden.json`).
-- **2026-11 optimizations:** search is 4–7× faster, text log parsing ~6× — details in [Agent/AUDIT.md](Agent/AUDIT.md).
+### ⚙️ Engineering: Tests & Benchmarks
+- **Tests:** `pytest` runs without a display (`tests/conftest.py` sets `QT_QPA_PLATFORM=offscreen`).
+- **Benchmark gates:** `bench/bench.py` measures hot paths (stemming, search, parsing); `bench/check_gates.py` exits with an error on performance regressions (golden values in `bench/golden.json`).
+- **2026-11 optimizations:** search is 4–7× faster, text log parsing ~6× — details in [REFACTORING.md](REFACTORING.md) (in Russian).
 
 ---
 
 ## Installation & Running
+
+Requires Python 3.10+.
 
 ```bash
 pip install -r requirements.txt
@@ -78,7 +80,21 @@ slh --help
 ```bash
 python cli.py export path/to/log -f txt -o out/
 python cli.py index path/to/folder
-python cli.py search "query"
+python cli.py search "query" --in answers --limit 10
+python cli.py stats
+python cli.py --safe-mode export path/to/log -f md -o out/
+```
+
+- `export` formats: `txt`, `html`, `md`, `json`, `jsonl`. Without `-o`, files are only parsed and summarized, not written.
+- `search` needs an index: run `index` first. `stats` shows the index size and location.
+- All options: `python cli.py export --help` (same for `index`, `search`, `stats`).
+
+### Tests & Benchmarks
+
+```bash
+pip install ".[test]"
+pytest
+python bench/check_gates.py
 ```
 
 ## Hotkeys
@@ -88,12 +104,12 @@ python cli.py search "query"
 - `Ctrl+E` — Export current chat
 - `Ctrl+Shift+E` — Export all chats
 - `Ctrl+B` — Toggle bookmark / Highlight quote
-- `Ctrl+F` — Find in text
+- `Ctrl+F` — Find in text (Book tab) or open the Search tab
 - `Ctrl+K` — Quick search across open chats
-- `Ctrl+1..5` — Switch tabs (Cards, Virtual, Reader, Source, Search)
-- `Ctrl+Up` / `Ctrl+Down` — Jump to previous / next block
+- `Ctrl+1..5` — Switch tabs (Cards, Virtual, Reader, Source, Search); only `Ctrl+3` and `Ctrl+5` work in Simple mode
 - `Ctrl+=` / `Ctrl+-` / `Ctrl+0` — Zoom
 - `Ctrl+Z` / `Ctrl+Y` — Undo / Redo
+- `F5` — Refresh the current tab
 
 ## License
 
